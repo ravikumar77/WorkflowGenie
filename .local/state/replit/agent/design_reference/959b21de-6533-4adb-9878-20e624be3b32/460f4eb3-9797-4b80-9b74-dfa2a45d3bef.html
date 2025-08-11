@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkflowBuilder - Visual Workflow Automation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#E3F2FD',
+                            500: '#2196F3', 
+                            700: '#1976D2'
+                        },
+                        success: {
+                            500: '#4CAF50',
+                            700: '#00C853'
+                        },
+                        warning: {
+                            500: '#FF9800'
+                        },
+                        error: {
+                            500: '#F44336',
+                            700: '#D32F2F'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-inter overflow-hidden">
+    <!-- @COMPONENT: WorkflowBuilder [main application container] -->
+    <div class="h-screen flex flex-col">
+        <!-- Header/Toolbar -->
+        <!-- @COMPONENT: MainToolbar [workflow controls and actions] -->
+        <header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shadow-sm">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary-700 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-project-diagram text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">WorkflowBuilder</h1>
+                </div>
+                
+                <div class="h-6 w-px bg-gray-300"></div>
+                
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-600">My Workflow</span>
+                    <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <!-- Workflow Controls -->
+                <div class="flex items-center space-x-2">
+                    <button data-event="click:executeWorkflow" class="px-3 py-2 bg-success-700 text-white rounded-lg text-sm font-medium hover:bg-success-600 flex items-center space-x-2">
+                        <i class="fas fa-play text-xs"></i>
+                        <span>Execute</span>
+                    </button>
+                    <button data-event="click:stopWorkflow" class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300 flex items-center space-x-2">
+                        <i class="fas fa-stop text-xs"></i>
+                        <span>Stop</span>
+                    </button>
+                </div>
+
+                <div class="h-6 w-px bg-gray-300"></div>
+
+                <!-- Additional Controls -->
+                <div class="flex items-center space-x-2">
+                    <button data-event="click:saveWorkflow" class="px-3 py-2 bg-primary-700 text-white rounded-lg text-sm font-medium hover:bg-primary-600">
+                        <i class="fas fa-save text-xs mr-2"></i>Save
+                    </button>
+                    <button data-event="click:shareWorkflow" class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300">
+                        <i class="fas fa-share text-xs mr-2"></i>Share
+                    </button>
+                </div>
+
+                <!-- Status Indicator -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                    <span class="text-sm text-gray-600">Ready</span>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: MainToolbar -->
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex overflow-hidden">
+            <!-- Left Sidebar - Node Library -->
+            <!-- @COMPONENT: NodeLibrary [draggable nodes panel] -->
+            <aside class="w-80 bg-white border-r border-gray-200 flex flex-col">
+                <div class="p-4 border-b border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-3">Node Library</h2>
+                    <div class="relative">
+                        <input type="text" placeholder="Search nodes..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto">
+                    <!-- Triggers Section -->
+                    <div class="p-4">
+                        <h3 class="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wide">Triggers</h3>
+                        <div class="space-y-2">
+                            <!-- @MAP: triggerNodes.map(node => ( -->
+                            <div data-mock="true" data-node-type="trigger" class="p-3 bg-blue-50 border border-blue-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-bolt text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Manual Trigger</div>
+                                        <div class="text-xs text-gray-500">Start workflow manually</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div data-mock="true" data-node-type="trigger" class="p-3 bg-blue-50 border border-blue-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-clock text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Schedule</div>
+                                        <div class="text-xs text-gray-500">Time-based trigger</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div data-mock="true" data-node-type="trigger" class="p-3 bg-blue-50 border border-blue-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-webhook text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Webhook</div>
+                                        <div class="text-xs text-gray-500">HTTP endpoint trigger</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Actions Section -->
+                    <div class="p-4">
+                        <h3 class="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wide">Actions</h3>
+                        <div class="space-y-2">
+                            <!-- @MAP: actionNodes.map(node => ( -->
+                            <div data-mock="true" data-node-type="action" class="p-3 bg-green-50 border border-green-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-globe text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">HTTP Request</div>
+                                        <div class="text-xs text-gray-500">Make API calls</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div data-mock="true" data-node-type="action" class="p-3 bg-green-50 border border-green-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-envelope text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Send Email</div>
+                                        <div class="text-xs text-gray-500">Email notifications</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div data-mock="true" data-node-type="action" class="p-3 bg-green-50 border border-green-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-database text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Database</div>
+                                        <div class="text-xs text-gray-500">Store/retrieve data</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Logic Section -->
+                    <div class="p-4">
+                        <h3 class="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wide">Logic</h3>
+                        <div class="space-y-2">
+                            <!-- @MAP: logicNodes.map(node => ( -->
+                            <div data-mock="true" data-node-type="logic" class="p-3 bg-purple-50 border border-purple-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-code-branch text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">If/Else</div>
+                                        <div class="text-xs text-gray-500">Conditional logic</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div data-mock="true" data-node-type="logic" class="p-3 bg-purple-50 border border-purple-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-redo text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Loop</div>
+                                        <div class="text-xs text-gray-500">Repeat actions</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div data-mock="true" data-node-type="logic" class="p-3 bg-purple-50 border border-purple-200 rounded-lg cursor-grab hover:shadow-md transition-shadow">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-filter text-white text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Filter</div>
+                                        <div class="text-xs text-gray-500">Data filtering</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: NodeLibrary -->
+
+            <!-- Main Canvas Area -->
+            <!-- @COMPONENT: WorkflowCanvas [main editing area] -->
+            <main class="flex-1 flex flex-col bg-gray-50 relative overflow-hidden">
+                <!-- Canvas Toolbar -->
+                <div class="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <button data-event="click:zoomOut" class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded">
+                                <i class="fas fa-search-minus text-sm"></i>
+                            </button>
+                            <span class="text-sm text-gray-600 px-2">100%</span>
+                            <button data-event="click:zoomIn" class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded">
+                                <i class="fas fa-search-plus text-sm"></i>
+                            </button>
+                        </div>
+                        <button data-event="click:fitToScreen" class="px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded">
+                            Fit to screen
+                        </button>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <button data-event="click:toggleGrid" class="px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded">
+                            <i class="fas fa-th text-xs mr-1"></i>Grid
+                        </button>
+                        <button data-event="click:toggleMinimap" class="px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded">
+                            <i class="fas fa-map text-xs mr-1"></i>Minimap
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canvas with Sample Workflow -->
+                <div class="flex-1 relative overflow-hidden">
+                    <!-- Grid Background -->
+                    <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(circle, #d1d5db 1px, transparent 1px); background-size: 20px 20px;"></div>
+                    
+                    <!-- Canvas Content -->
+                    <div class="absolute inset-0 overflow-auto" data-implementation="Implement pan and zoom functionality">
+                        <div class="relative w-full h-full min-w-[2000px] min-h-[1500px]">
+                            
+                            <!-- Sample Workflow Nodes -->
+                            <!-- @STATE: selectedNode:string = null, draggedNode:object = null -->
+                            
+                            <!-- Trigger Node -->
+                            <div data-mock="true" data-node-id="trigger-1" class="absolute top-32 left-32 w-64 bg-white border-2 border-blue-300 rounded-lg shadow-lg">
+                                <div class="p-4">
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-bolt text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-sm font-semibold text-gray-900">Manual Trigger</h3>
+                                            <p class="text-xs text-gray-500">Start workflow manually</p>
+                                        </div>
+                                        <div class="flex items-center space-x-1">
+                                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                            <span class="text-xs text-gray-500">Ready</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-gray-600">
+                                        <div class="flex justify-between">
+                                            <span>Executions: <span data-bind="node.executions">0</span></span>
+                                            <span>Success rate: <span data-bind="node.successRate">-</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Output Connection Point -->
+                                <div class="absolute -right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-blue-500 border-2 border-white rounded-full cursor-pointer hover:scale-110 transition-transform"></div>
+                            </div>
+
+                            <!-- HTTP Request Node -->
+                            <div data-mock="true" data-node-id="http-1" class="absolute top-32 left-96 w-64 bg-white border-2 border-green-300 rounded-lg shadow-lg">
+                                <div class="p-4">
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-globe text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-sm font-semibold text-gray-900">HTTP Request</h3>
+                                            <p class="text-xs text-gray-500">GET api.example.com/users</p>
+                                        </div>
+                                        <div class="flex items-center space-x-1">
+                                            <div class="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                                            <span class="text-xs text-gray-500">Running</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-gray-600">
+                                        <div class="flex justify-between">
+                                            <span>Method: GET</span>
+                                            <span>Timeout: 30s</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Input Connection Point -->
+                                <div class="absolute -left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+                                <!-- Output Connection Point -->
+                                <div class="absolute -right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-green-500 border-2 border-white rounded-full cursor-pointer hover:scale-110 transition-transform"></div>
+                            </div>
+
+                            <!-- If/Else Node -->
+                            <div data-mock="true" data-node-id="if-1" class="absolute top-80 left-96 w-64 bg-white border-2 border-purple-300 rounded-lg shadow-lg">
+                                <div class="p-4">
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-code-branch text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-sm font-semibold text-gray-900">If/Else</h3>
+                                            <p class="text-xs text-gray-500">Check response status</p>
+                                        </div>
+                                        <div class="flex items-center space-x-1">
+                                            <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                                            <span class="text-xs text-gray-500">Waiting</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-gray-600">
+                                        <div>Condition: response.status === 200</div>
+                                    </div>
+                                </div>
+                                <!-- Input Connection Point -->
+                                <div class="absolute -left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-purple-500 border-2 border-white rounded-full"></div>
+                                <!-- True Output Connection Point -->
+                                <div class="absolute -right-2 top-6 w-4 h-4 bg-green-500 border-2 border-white rounded-full cursor-pointer hover:scale-110 transition-transform"></div>
+                                <!-- False Output Connection Point -->
+                                <div class="absolute -right-2 bottom-6 w-4 h-4 bg-red-500 border-2 border-white rounded-full cursor-pointer hover:scale-110 transition-transform"></div>
+                            </div>
+
+                            <!-- Email Node (True path) -->
+                            <div data-mock="true" data-node-id="email-1" class="absolute top-64 left-[42rem] w-64 bg-white border-2 border-green-300 rounded-lg shadow-lg">
+                                <div class="p-4">
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-envelope text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-sm font-semibold text-gray-900">Send Email</h3>
+                                            <p class="text-xs text-gray-500">Success notification</p>
+                                        </div>
+                                        <div class="flex items-center space-x-1">
+                                            <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                                            <span class="text-xs text-gray-500">Waiting</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-gray-600">
+                                        <div>To: admin@example.com</div>
+                                    </div>
+                                </div>
+                                <!-- Input Connection Point -->
+                                <div class="absolute -left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+                            </div>
+
+                            <!-- Error Handler Node (False path) -->
+                            <div data-mock="true" data-node-id="error-1" class="absolute top-96 left-[42rem] w-64 bg-white border-2 border-red-300 rounded-lg shadow-lg">
+                                <div class="p-4">
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <div class="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-exclamation-triangle text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-sm font-semibold text-gray-900">Error Handler</h3>
+                                            <p class="text-xs text-gray-500">Log error and notify</p>
+                                        </div>
+                                        <div class="flex items-center space-x-1">
+                                            <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                                            <span class="text-xs text-gray-500">Waiting</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-gray-600">
+                                        <div>Action: Log error</div>
+                                    </div>
+                                </div>
+                                <!-- Input Connection Point -->
+                                <div class="absolute -left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-red-500 border-2 border-white rounded-full"></div>
+                            </div>
+
+                            <!-- Connection Lines -->
+                            <!-- @FUNCTIONALITY: Implement SVG or Canvas-based connection lines with bezier curves -->
+                            <svg class="absolute inset-0 pointer-events-none" style="z-index: 1;">
+                                <!-- Trigger to HTTP Request -->
+                                <path d="M 296 164 Q 336 164 336 164 Q 376 164 376 164" 
+                                      stroke="#3B82F6" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                                
+                                <!-- HTTP Request to If/Else -->
+                                <path d="M 408 196 Q 408 236 408 236 Q 408 276 408 276" 
+                                      stroke="#10B981" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                                
+                                <!-- If/Else to Email (True) -->
+                                <path d="M 424 300 Q 464 300 464 300 Q 504 300 504 300 Q 544 300 544 296" 
+                                      stroke="#10B981" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                                
+                                <!-- If/Else to Error Handler (False) -->
+                                <path d="M 424 332 Q 464 332 464 332 Q 504 332 504 332 Q 544 332 544 332" 
+                                      stroke="#EF4444" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                                
+                                <!-- Arrow marker definition -->
+                                <defs>
+                                    <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                                            refX="9" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#6B7280"/>
+                                    </marker>
+                                </defs>
+                            </svg>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Minimap (Bottom Right) -->
+                <div class="absolute bottom-4 right-4 w-48 h-32 bg-white border border-gray-300 rounded-lg shadow-lg overflow-hidden">
+                    <div class="p-2 bg-gray-50 border-b border-gray-200">
+                        <h4 class="text-xs font-medium text-gray-700">Minimap</h4>
+                    </div>
+                    <div class="relative h-24 bg-gray-100">
+                        <!-- Minimap representation of workflow -->
+                        <div class="absolute inset-2">
+                            <div class="w-3 h-3 bg-blue-500 rounded-sm absolute top-2 left-2"></div>
+                            <div class="w-3 h-3 bg-green-500 rounded-sm absolute top-2 left-8"></div>
+                            <div class="w-3 h-3 bg-purple-500 rounded-sm absolute top-8 left-8"></div>
+                            <div class="w-3 h-3 bg-green-500 rounded-sm absolute top-6 left-14"></div>
+                            <div class="w-3 h-3 bg-red-500 rounded-sm absolute top-10 left-14"></div>
+                            <!-- Viewport indicator -->
+                            <div class="absolute inset-0 border-2 border-primary-500 rounded opacity-50"></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <!-- @END_COMPONENT: WorkflowCanvas -->
+
+            <!-- Right Sidebar - Properties Panel -->
+            <!-- @COMPONENT: PropertiesPanel [node configuration panel] -->
+            <aside class="w-80 bg-white border-l border-gray-200 flex flex-col">
+                <div class="p-4 border-b border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-900">Properties</h2>
+                    <p class="text-sm text-gray-500 mt-1">Configure selected node</p>
+                </div>
+
+                <div class="flex-1 overflow-y-auto">
+                    <!-- Node Configuration Form -->
+                    <!-- @STATE: selectedNodeConfig:object = {} -->
+                    <div data-mock="true" class="p-4">
+                        <!-- Node Info -->
+                        <div class="mb-6">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-globe text-white text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-semibold text-gray-900">HTTP Request</h3>
+                                    <p class="text-sm text-gray-500">Make HTTP API calls</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="text-xs font-medium text-gray-700 uppercase tracking-wide mb-2">Node ID</div>
+                                <div class="text-sm text-gray-900 font-mono">http-request-1</div>
+                            </div>
+                        </div>
+
+                        <!-- Configuration Form -->
+                        <form class="space-y-6">
+                            <!-- Request Method -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Request Method</label>
+                                <select data-bind="config.method" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                    <option value="GET" selected>GET</option>
+                                    <option value="POST">POST</option>
+                                    <option value="PUT">PUT</option>
+                                    <option value="DELETE">DELETE</option>
+                                    <option value="PATCH">PATCH</option>
+                                </select>
+                            </div>
+
+                            <!-- URL -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">URL</label>
+                                <input data-bind="config.url" type="text" value="https://api.example.com/users" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                            </div>
+
+                            <!-- Headers -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Headers</label>
+                                <div class="space-y-2">
+                                    <div class="flex space-x-2">
+                                        <input type="text" placeholder="Header name" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <input type="text" placeholder="Header value" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                        <button type="button" class="px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg">
+                                            <i class="fas fa-trash text-sm"></i>
+                                        </button>
+                                    </div>
+                                    <button type="button" data-event="click:addHeader" class="w-full px-3 py-2 text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-lg text-sm font-medium">
+                                        <i class="fas fa-plus mr-2"></i>Add Header
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Authentication -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Authentication</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent mb-3">
+                                    <option value="none">None</option>
+                                    <option value="basic">Basic Auth</option>
+                                    <option value="bearer">Bearer Token</option>
+                                    <option value="api-key">API Key</option>
+                                </select>
+                            </div>
+
+                            <!-- Timeout -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Timeout (seconds)</label>
+                                <input data-bind="config.timeout" type="number" value="30" min="1" max="300"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                            </div>
+
+                            <!-- Error Handling -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Error Handling</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                                        <span class="ml-2 text-sm text-gray-700">Continue on HTTP errors</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                                        <span class="ml-2 text-sm text-gray-700">Retry on failure</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="p-4 border-t border-gray-200 space-y-3">
+                    <button data-event="click:testNode" class="w-full px-4 py-2 bg-primary-700 text-white rounded-lg font-medium hover:bg-primary-600">
+                        <i class="fas fa-play mr-2"></i>Test Node
+                    </button>
+                    <div class="flex space-x-2">
+                        <button data-event="click:duplicateNode" class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300">
+                            <i class="fas fa-copy mr-2"></i>Duplicate
+                        </button>
+                        <button data-event="click:deleteNode" class="flex-1 px-4 py-2 bg-red-100 text-red-700 rounded-lg font-medium hover:bg-red-200">
+                            <i class="fas fa-trash mr-2"></i>Delete
+                        </button>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: PropertiesPanel -->
+        </div>
+
+        <!-- Bottom Panel - Execution/Debug Info -->
+        <!-- @COMPONENT: DebugPanel [execution logs and debugging] -->
+        <div class="h-64 bg-white border-t border-gray-200 flex flex-col">
+            <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <h2 class="text-lg font-semibold text-gray-900">Execution Log</h2>
+                    <div class="flex space-x-2">
+                        <button data-event="click:clearLogs" class="px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded">
+                            <i class="fas fa-trash mr-1"></i>Clear
+                        </button>
+                        <button data-event="click:exportLogs" class="px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded">
+                            <i class="fas fa-download mr-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm text-gray-500">Last execution:</span>
+                    <span class="text-sm text-gray-900 font-medium">2 minutes ago</span>
+                    <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto">
+                <div class="p-4 space-y-3">
+                    <!-- @MAP: executionLogs.map(log => ( -->
+                    <div data-mock="true" class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-bolt text-white text-xs"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="text-sm font-medium text-gray-900">Manual Trigger</span>
+                                <span class="text-xs text-gray-500">Started</span>
+                                <span class="text-xs text-gray-400">14:32:15</span>
+                            </div>
+                            <div class="text-xs text-gray-600">Workflow execution started manually by user</div>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-xs text-green-600 font-medium">Success</span>
+                        </div>
+                    </div>
+
+                    <div data-mock="true" class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-globe text-white text-xs"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="text-sm font-medium text-gray-900">HTTP Request</span>
+                                <span class="text-xs text-gray-500">Executing</span>
+                                <span class="text-xs text-gray-400">14:32:16</span>
+                            </div>
+                            <div class="text-xs text-gray-600">GET https://api.example.com/users - Response: 200 OK (245ms)</div>
+                            <div class="mt-2">
+                                <button data-event="click:viewResponse" class="text-xs text-primary-600 hover:text-primary-700">View Response Data →</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                            <span class="text-xs text-yellow-600 font-medium">Running</span>
+                        </div>
+                    </div>
+
+                    <div data-mock="true" class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-code-branch text-white text-xs"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="text-sm font-medium text-gray-900">If/Else</span>
+                                <span class="text-xs text-gray-500">Waiting</span>
+                                <span class="text-xs text-gray-400">14:32:16</span>
+                            </div>
+                            <div class="text-xs text-gray-600">Waiting for HTTP Request to complete...</div>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                            <span class="text-xs text-gray-600 font-medium">Pending</span>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: DebugPanel -->
+    </div>
+    <!-- @END_COMPONENT: WorkflowBuilder -->
+
+    <script>
+        // TODO: Implement workflow builder functionality
+        (function() {
+            'use strict';
+            
+            // TODO: Initialize canvas and workflow editor
+            // TODO: Implement drag and drop for nodes
+            // TODO: Add connection line drawing functionality
+            // TODO: Implement node selection and property editing
+            // TODO: Add workflow execution engine
+            // TODO: Implement debugging and logging features
+            // TODO: Add save/load workflow functionality
+            // TODO: Implement zoom and pan controls
+            
+            console.log('WorkflowBuilder initialized - ready for implementation');
+        })();
+    </script>
+</body>
+</html>
